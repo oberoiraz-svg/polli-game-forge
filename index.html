@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polli Game Forge — Describe a Game, Play &amp; Share Instantly</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+  <style>
+    :root {
+      --bg: #080a12;
+      --panel: #111524;
+      --panel-2: #181e33;
+      --ink: #f3f5fb;
+      --muted: #93a0be;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --border: #26304d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #151d38 0%, var(--bg) 58%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 2rem);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(310px, 390px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    textarea, select, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    textarea:focus, select:focus, input[type="text"]:focus {
+      border-color: var(--cyan);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .chip {
+      background: var(--panel-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--amber); color: var(--amber); }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--amber), #f97316);
+      color: #090b10;
+      border-color: transparent;
+      width: 100%;
+      font-size: 0.94rem;
+      padding: 12px 16px;
+    }
+    .btn-cyan { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5); color: var(--cyan); }
+    .btn-emerald { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.5); color: var(--emerald); }
+    .status {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .status.ok { color: var(--emerald); }
+    .status.err { color: var(--rose); }
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stage-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+    }
+    .cover-strip {
+      display: none;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      max-height: 150px;
+      position: relative;
+    }
+    .cover-strip img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+    .cover-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(8, 10, 18, 0.8);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .frame-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 420px;
+      background: #04050a;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #04050a;
+    }
+    .tweak-bar {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+    .tweak-bar input { flex: 1; }
+    footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Polli Game Forge <span class="badge-pill">AI Arcade Builder</span></h1>
+        <p>Describe your dream game — get a playable HTML5 game + custom cover art you can remix &amp; share in one link.</p>
+      </div>
+      <div class="header-right">
+        <polli-connect id="polliConnect"></polli-connect>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Left: Prompt & Builder Controls -->
+      <section class="card">
+        <div class="section-label">1. Describe Your Dream Game</div>
+        <textarea id="gamePrompt" rows="4" placeholder="Example: A neon hoverbike runner dodging laser gates and collecting star shards, with double-jump, combo multiplier, and synthwave visuals..."></textarea>
+
+        <div class="chips" id="presetChips">
+          <button type="button" class="chip" data-prompt="A neon cyberpunk hoverbike runner dodging laser barriers and collecting glowing energy orbs with double-jump and speed boosts">Hoverbike Runner</button>
+          <button type="button" class="chip" data-prompt="A cozy rooftop cat cafe catcher where a calico cat catches falling fish pastries and avoids spicy peppers, with combo scores">Cat Cafe Catcher</button>
+          <button type="button" class="chip" data-prompt="A retro arcade space defender shooting waves of pixel alien saucers with shield power-ups and boss waves">Star Defender</button>
+          <button type="button" class="chip" data-prompt="A top-down dungeon wizard arena dodging fireballs and casting frost bolts at skeleton waves with health potions">Wizard Arena</button>
+        </div>
+
+        <div class="section-label" style="margin-top: 10px;">2. Pollinations Models (Your Own Balance)</div>
+        <div class="row" style="margin-bottom: 12px;">
+          <select id="codeModel" style="flex: 1;">
+            <option value="deepseek/deepseek-v4.1-flash">deepseek/deepseek-v4.1-flash (Fast Coding)</option>
+            <option value="openai/gpt-5.4-nano">openai/gpt-5.4-nano (Ultra Fast)</option>
+            <option value="openai/gpt-6-sol">openai/gpt-6-sol (Complex Games)</option>
+          </select>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--muted);margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="genCoverArt" checked />
+          Also generate AI Cover Art (<code>flux.2-klein-4b</code>)
+        </label>
+
+        <button id="forgeBtn" type="button" class="btn btn-primary">Forge Playable Game</button>
+        <div id="statusMsg" class="status">Ready! Play a built-in starter game on the right, or sign in with Pollinations above to forge your own.</div>
+
+        <div class="section-label" style="margin-top: 16px;">Built-In Playable Demos</div>
+        <div class="row">
+          <button type="button" class="btn" id="demoStarBtn" style="flex:1;">Starlight Hopper</button>
+          <button type="button" class="btn" id="demoDodgeBtn" style="flex:1;">Meteor Dodge</button>
+        </div>
+      </section>
+
+      <!-- Right: Live Playable Game Stage -->
+      <section class="card">
+        <div class="stage-header">
+          <h2 class="stage-title" id="stageTitle">Starlight Hopper (Playable Demo)</h2>
+          <div class="row">
+            <button type="button" class="btn" id="restartBtn">Restart</button>
+            <button type="button" class="btn btn-cyan" id="shareBtn">Copy Share Link</button>
+            <button type="button" class="btn btn-emerald" id="downloadBtn">Download .HTML</button>
+          </div>
+        </div>
+
+        <div class="cover-strip" id="coverStrip">
+          <img id="coverImg" alt="Generated Game Cover Art" />
+          <span class="cover-tag">AI Cover Art • Pollinations flux.2-klein-4b</span>
+        </div>
+
+        <div class="frame-box">
+          <iframe id="gameFrame" sandbox="allow-scripts allow-pointer-lock" title="Playable Game Stage"></iframe>
+        </div>
+
+        <div class="tweak-bar">
+          <input type="text" id="tweakInput" placeholder="Remix this game (e.g. 'add double jump', 'make enemies faster', 'neon synthwave colors')..." />
+          <button type="button" class="btn btn-cyan" id="tweakBtn">Remix</button>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <span>Playable games run 100% locally in a sandboxed HTML5 iframe. Sign in with Pollinations to spend from your own balance.</span>
+      <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">
+        <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" height="28" />
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    const STARTER_GAMES = {
+      star: {
+        title: "Starlight Hopper",
+        html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#070a18;color:#fff;font-family:system-ui;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener('resize',rs);rs();
+let p={x:120,y:200,vy:0,r:18,jumps:0},obs=[],stars=[],score=0,best=0,over=false,t=0;
+function reset(){p.y=H*0.6;p.vy=0;p.jumps=0;obs=[];stars=[];score=0;over=false;t=0}
+function jump(){if(over){reset();return}if(p.jumps<2){p.vy=-12.5;p.jumps++}}
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jump()});
+addEventListener('pointerdown',jump);
+function loop(){t++;x.fillStyle='#070a18';x.fillRect(0,0,W,H);
+const gY=H*0.82;x.strokeStyle='#38bdf8';x.lineWidth=3;x.beginPath();x.moveTo(0,gY);x.lineTo(W,gY);x.stroke();
+if(!over){
+  p.vy+=0.62;p.y+=p.vy;if(p.y+p.r>=gY){p.y=gY-p.r;p.vy=0;p.jumps=0}
+  if(t%75===0)obs.push({x:W+30,w:24+Math.random()*22,h:34+Math.random()*46});
+  if(t%55===0)stars.push({x:W+20,y:gY-55-Math.random()*130,r:9});
+  const spd=5.2+Math.min(5,score*0.04);
+  obs.forEach(o=>{o.x-=spd;x.fillStyle='#fb7185';x.fillRect(o.x,gY-o.h,o.w,o.h);
+    if(p.x+p.r>o.x&&p.x-p.r<o.x+o.w&&p.y+p.r>gY-o.h){over=true;best=Math.max(best,score)}});
+  obs=obs.filter(o=>o.x+o.w>0);
+  stars.forEach(s=>{s.x-=spd;x.fillStyle='#f59e0b';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill();
+    if(Math.hypot(p.x-s.x,p.y-s.y)<p.r+s.r){score+=10;s.hit=true}});
+  stars=stars.filter(s=>!s.hit&&s.x>-20);
+  if(t%12===0)score++;
+}
+x.fillStyle='#34d399';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();
+x.fillStyle='#fff';x.font='700 18px system-ui';x.fillText('SCORE: '+score+'   BEST: '+best,18,32);
+x.fillStyle='#94a3b8';x.font='13px system-ui';x.fillText('SPACE / CLICK to Jump (Double Jump!)',18,54);
+if(over){x.fillStyle='rgba(7,10,24,0.72)';x.fillRect(0,0,W,H);x.fillStyle='#f59e0b';x.font='800 34px system-ui';x.textAlign='center';x.fillText('GAME OVER — SCORE '+score,W/2,H/2-10);x.fillStyle='#fff';x.font='16px system-ui';x.fillText('Click or press Space to play again',W/2,H/2+26);x.textAlign='left'}
+requestAnimationFrame(loop)}loop();
+<\/script></body></html>`
+      },
+      dodge: {
+        title: "Cosmic Meteor Dodge",
+        html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#090614;color:#fff;font-family:system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener('resize',rs);rs();
+let px=W/2,tx=W/2,meteors=[],orbs=[],score=0,over=false,t=0;
+addEventListener('pointermove',e=>tx=e.clientX);
+addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')tx-=48;if(e.code==='ArrowRight'||e.code==='KeyD')tx+=48;if(over&&e.code==='Space')reset()});
+addEventListener('pointerdown',()=>{if(over)reset()});
+function reset(){meteors=[];orbs=[];score=0;over=false;t=0;px=tx=W/2}
+function loop(){t++;x.fillStyle='#090614';x.fillRect(0,0,W,H);
+if(!over){
+  px+=(Math.max(24,Math.min(W-24,tx))-px)*0.2;
+  if(t%22===0)meteors.push({x:Math.random()*W,y:-20,r:14+Math.random()*16,vy:3.5+Math.random()*3.5+score*0.015});
+  if(t%70===0)orbs.push({x:Math.random()*W,y:-15,r:10,vy:3.2});
+  meteors.forEach(m=>{m.y+=m.vy;x.fillStyle='#fb7185';x.beginPath();x.arc(m.x,m.y,m.r,0,7);x.fill();
+    if(Math.hypot(m.x-px,m.y-(H-52))<m.r+16)over=true});
+  orbs.forEach(o=>{o.y+=o.vy;x.fillStyle='#38bdf8';x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();
+    if(Math.hypot(o.x-px,o.y-(H-52))<o.r+18){score+=25;o.hit=true}});
+  meteors=meteors.filter(m=>m.y<H+40);orbs=orbs.filter(o=>!o.hit&&o.y<H+30);
+  if(t%10===0)score++;
+}
+x.fillStyle='#f59e0b';x.beginPath();x.moveTo(px,H-70);x.lineTo(px-18,H-38);x.lineTo(px+18,H-38);x.closePath();x.fill();
+x.fillStyle='#fff';x.font='700 18px system-ui';x.fillText('SCORE: '+score,18,32);
+x.fillStyle='#94a3b8';x.font='13px system-ui';x.fillText('Move Mouse / Touch / A-D to pilot ship',18,54);
+if(over){x.fillStyle='rgba(9,6,20,0.75)';x.fillRect(0,0,W,H);x.fillStyle='#fb7185';x.font='800 34px system-ui';x.textAlign='center';x.fillText('SHIP HIT — SCORE '+score,W/2,H/2-10);x.fillStyle='#fff';x.font='16px system-ui';x.fillText('Click or press Space to restart',W/2,H/2+26);x.textAlign='left'}
+requestAnimationFrame(loop)}loop();
+<\/script></body></html>`
+      }
+    };
+
+    const connectEl = document.getElementById('polliConnect');
+    const promptEl = document.getElementById('gamePrompt');
+    const codeModelEl = document.getElementById('codeModel');
+    const genCoverArtEl = document.getElementById('genCoverArt');
+    const forgeBtn = document.getElementById('forgeBtn');
+    const tweakInput = document.getElementById('tweakInput');
+    const tweakBtn = document.getElementById('tweakBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const stageTitle = document.getElementById('stageTitle');
+    const gameFrame = document.getElementById('gameFrame');
+    const coverStrip = document.getElementById('coverStrip');
+    const coverImg = document.getElementById('coverImg');
+
+    let currentTitle = STARTER_GAMES.star.title;
+    let currentHtml = STARTER_GAMES.star.html;
+
+    function setStatus(text, kind = '') {
+      statusMsg.textContent = text;
+      statusMsg.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    function loadGame(title, htmlCode) {
+      currentTitle = title;
+      currentHtml = htmlCode;
+      stageTitle.textContent = title;
+      gameFrame.srcdoc = htmlCode;
+    }
+
+    function extractHtml(raw) {
+      const fenced = raw.match(/```(?:html)?\s*([\s\S]*?)```/i);
+      const code = fenced ? fenced[1].trim() : raw.trim();
+      const idx = code.search(/<!doctype html|<html/i);
+      return idx >= 0 ? code.slice(idx) : code;
+    }
+
+    function getApiKey() {
+      return (connectEl && connectEl.apiKey) ? String(connectEl.apiKey).trim() : '';
+    }
+
+    async function forgeGame(isRemix = false) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        setStatus('Click "Connect with Pollinations" in the top-right first so your own Pollen balance is used.', 'err');
+        return;
+      }
+      const userPrompt = isRemix ? tweakInput.value.trim() : promptEl.value.trim();
+      if (!userPrompt) {
+        setStatus(isRemix ? 'Enter a remix tweak first!' : 'Describe your dream game first!', 'err');
+        return;
+      }
+
+      forgeBtn.disabled = true;
+      tweakBtn.disabled = true;
+      setStatus(isRemix ? 'Remixing game with Pollinations...' : 'Forging playable HTML5 game with Pollinations...');
+
+      const systemPrompt =
+        'You are an expert HTML5 Canvas arcade game developer. Output ONE complete, self-contained HTML5 document (<!DOCTYPE html>...) with inline CSS and JS, zero external CDN dependencies, responsive full-viewport canvas, crisp neon/stylized visuals, keyboard AND pointer/touch controls, live score HUD, and instant Game Over + restart on click/Space. Output ONLY the raw HTML code inside a single ```html``` block with no commentary.';
+
+      const messages = isRemix
+        ? [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: `Here is my current playable HTML5 game:\n\n${currentHtml}\n\nApply this remix/change cleanly and return the full updated HTML file: ${userPrompt}` }
+          ]
+        : [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: `Build a super fun, polished playable HTML5 browser game for this idea: ${userPrompt}` }
+          ];
+
+      try {
+        const model = codeModelEl.value;
+        const resp = await fetch('https://gen.pollinations.ai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ model, messages, max_tokens: 4500, temperature: 0.7 })
+        });
+        if (!resp.ok) {
+          const errText = await resp.text();
+          throw new Error(`Pollinations HTTP ${resp.status}: ${errText.slice(0, 160)}`);
+        }
+        const data = await resp.json();
+        const content = data?.choices?.[0]?.message?.content || '';
+        const htmlOut = extractHtml(content);
+        if (!htmlOut || htmlOut.length < 150) {
+          throw new Error('Model returned incomplete game HTML. Try again or pick another model.');
+        }
+
+        const niceTitle = isRemix
+          ? `${currentTitle} (Remixed)`
+          : userPrompt.split(/[.!?\n]/)[0].slice(0, 44).trim();
+        loadGame(niceTitle || 'Forged Dream Game', htmlOut);
+        if (isRemix) tweakInput.value = '';
+        setStatus(`Forged "${niceTitle}" on ${model}! Click inside the stage to play.`, 'ok');
+
+        if (!isRemix && genCoverArtEl.checked) {
+          const artPrompt = encodeURIComponent(`Vibrant arcade video game key art banner for: ${userPrompt}, bold colors, cinematic lighting, no text`);
+          const imgResp = await fetch(`https://gen.pollinations.ai/image/${artPrompt}?model=black-forest-labs/flux.2-klein-4b&width=768&height=432`, {
+            headers: { 'Authorization': `Bearer ${apiKey}` }
+          });
+          if (imgResp.ok) {
+            const blob = await imgResp.blob();
+            coverImg.src = URL.createObjectURL(blob);
+            coverStrip.style.display = 'block';
+          }
+        }
+      } catch (err) {
+        setStatus(err.message || 'Game forge failed.', 'err');
+      } finally {
+        forgeBtn.disabled = false;
+        tweakBtn.disabled = false;
+      }
+    }
+
+    document.getElementById('presetChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-prompt]');
+      if (btn) promptEl.value = btn.dataset.prompt;
+    });
+    forgeBtn.addEventListener('click', () => forgeGame(false));
+    tweakBtn.addEventListener('click', () => forgeGame(true));
+    document.getElementById('demoStarBtn').addEventListener('click', () => {
+      coverStrip.style.display = 'none';
+      loadGame(STARTER_GAMES.star.title + ' (Playable Demo)', STARTER_GAMES.star.html);
+    });
+    document.getElementById('demoDodgeBtn').addEventListener('click', () => {
+      coverStrip.style.display = 'none';
+      loadGame(STARTER_GAMES.dodge.title + ' (Playable Demo)', STARTER_GAMES.dodge.html);
+    });
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      gameFrame.srcdoc = currentHtml;
+    });
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const blob = new Blob([currentHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'dream-game'}.html`;
+      a.click();
+    });
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      try {
+        const payload = JSON.stringify({ t: currentTitle, h: currentHtml });
+        const b64 = btoa(unescape(encodeURIComponent(payload)));
+        const shareUrl = `${location.origin}${location.pathname}#game=${encodeURIComponent(b64)}`;
+        await navigator.clipboard.writeText(shareUrl);
+        setStatus('Copied shareable playable link to clipboard!', 'ok');
+      } catch {
+        setStatus('Could not copy link automatically — use Download .HTML to share.', 'err');
+      }
+    });
+
+    // Load shared game from URL hash if present, else load Starlight Hopper demo
+    (function init() {
+      const hash = location.hash || '';
+      if (hash.startsWith('#game=')) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(hash.slice(6))))));
+          if (decoded && decoded.h) {
+            loadGame(decoded.t || 'Shared Dream Game', decoded.h);
+            setStatus('Loaded shared playable game from link!', 'ok');
+            return;
+          }
+        } catch {}
+      }
+      loadGame(STARTER_GAMES.star.title + ' (Playable Demo)', STARTER_GAMES.star.html);
+    })();
+  </script>
+</body>
+</html>
